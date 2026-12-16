@@ -1,9 +1,13 @@
 import type { RequestHandler } from 'express';
 import { ApiError } from './errorEnvelope.js';
 
+/** Loopback hosts always accepted (spec §3.4); SLYDR_ALLOWED_HOSTS adds to this list. */
 export const ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] as const;
 
-export function isAllowedHost(hostHeader: string | string[] | undefined): boolean {
+export function isAllowedHost(
+  hostHeader: string | string[] | undefined,
+  allowedHosts: readonly string[] = ALLOWED_HOSTS,
+): boolean {
   // A missing, empty or array-valued `Host` header is not allowed.
   if (!hostHeader || Array.isArray(hostHeader) || hostHeader === '') {
     return false;
@@ -57,7 +61,7 @@ export function isAllowedHost(hostHeader: string | string[] | undefined): boolea
 
   // Compare case-insensitively against allowed hosts
   const lowerHost = host.toLowerCase();
-  for (const allowedHost of ALLOWED_HOSTS) {
+  for (const allowedHost of allowedHosts) {
     if (lowerHost === allowedHost.toLowerCase()) {
       return true;
     }
@@ -66,10 +70,13 @@ export function isAllowedHost(hostHeader: string | string[] | undefined): boolea
   return false;
 }
 
-export const hostCheck: RequestHandler = (req, res, next) => {
-  if (isAllowedHost(req.headers.host)) {
-    next();
-  } else {
-    next(new ApiError('FORBIDDEN_HOST'));
-  }
-};
+/** Builds the host-check middleware for a configured list of allowed hosts. */
+export function createHostCheck(allowedHosts: readonly string[]): RequestHandler {
+  return (req, res, next) => {
+    if (isAllowedHost(req.headers.host, allowedHosts)) {
+      next();
+    } else {
+      next(new ApiError('FORBIDDEN_HOST'));
+    }
+  };
+}

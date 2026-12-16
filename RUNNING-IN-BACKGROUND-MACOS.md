@@ -50,6 +50,8 @@ For an NVM installation, use an agent like this:
       <string>/Users/your-user/.nvm/versions/node/v24.22.2/bin:/usr/local/bin:/usr/bin:/bin</string>
       <key>SLYDR_NO_OPEN</key>
       <string>1</string>
+      <key>SLYDR_ALLOWED_HOSTS</key>
+      <string>slydr</string>
     </dict>
 
     <key>RunAtLoad</key>
@@ -178,5 +180,8 @@ example `~/Pictures`.
   the agent as shown above.
 - **Port 4317 is taken.** Slydr tries the next nine ports and logs the one it chose. Set
   `PORT` in `EnvironmentVariables` to pick a specific one.
+- **`403 Host not allowed.` behind a reverse proxy.** The proxy forwards your browser's
+  `Host` header (for example `slydr`) and the host check rejects it. Add
+  `SLYDR_ALLOWED_HOSTS=slydr` to the agent's `EnvironmentVariables` and reload the agent.
 - **Two Slydr instances.** If you also run `npm start` by hand, the second one listens on a
   different port. Stop one of them.

@@ -34,6 +34,7 @@ WorkingDirectory=/path/to/slydr
 ExecStart=/home/your-user/.nvm/versions/node/v24.21.0/bin/npm start
 Environment=NODE_ENV=production
 Environment=SLYDR_NO_OPEN=1
+Environment=SLYDR_ALLOWED_HOSTS=slydr
 Environment=PATH=/home/your-user/.nvm/versions/node/v24.21.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Restart=always
 RestartSec=5
@@ -134,3 +135,8 @@ If the service still fails, inspect the full logs:
 ```bash
 journalctl --user -u slydr.service --no-pager
 ```
+
+If the browser shows **403 Host not allowed.** behind a reverse proxy, the proxy forwards its
+own host name in the `Host` header and the host check rejects it. Add
+`Environment=SLYDR_ALLOWED_HOSTS=slydr` to the unit file (replacing `slydr` with your proxy's
+host name), then restart the service.

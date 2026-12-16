@@ -85,3 +85,23 @@ describe('isAllowedHost', () => {
     expect(isAllowedHost('[::1]:4317extra')).toBe(false);
   });
 });
+
+describe('isAllowedHost with a custom allowed list', () => {
+  it('allows a host present in the custom list', () => {
+    expect(isAllowedHost('slydr', ['slydr'])).toBe(true);
+  });
+
+  it('allows a custom host case-insensitively and with a port', () => {
+    expect(isAllowedHost('SLYDR', ['slydr'])).toBe(true);
+    expect(isAllowedHost('slydr:80', ['slydr'])).toBe(true);
+  });
+
+  it('rejects hosts absent from the custom list', () => {
+    expect(isAllowedHost('evil.example', ['slydr'])).toBe(false);
+  });
+
+  it('rejects everything when the custom list is empty', () => {
+    expect(isAllowedHost('localhost', [])).toBe(false);
+    expect(isAllowedHost('slydr', [])).toBe(false);
+  });
+});

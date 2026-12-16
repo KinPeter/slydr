@@ -8,6 +8,7 @@ export function makeTestConfig(overrides?: Partial<ServerConfig>): ServerConfig 
     cacheDir: '/tmp/slydr-cache',
     cacheMaxMb: 500,
     quiet: false,
+    allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
   };
 
   return Object.freeze({ ...defaultConfig, ...overrides });

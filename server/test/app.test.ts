@@ -4,7 +4,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { makeTestConfig } from './helpers/testConfig.js';
 import { securityHeaders, CSP_VALUE } from '../src/middleware/securityHeaders.js';
-import { hostCheck } from '../src/middleware/hostCheck.js';
+import { createHostCheck, ALLOWED_HOSTS } from '../src/middleware/hostCheck.js';
 import { methodGuard } from '../src/middleware/methodGuard.js';
 import {
   apiNotFoundHandler,
@@ -99,6 +99,20 @@ describe('app integration tests (Supertest)', () => {
     }
   });
 
+  it('an extra allowed host passes the host check while others still get 403', async () => {
+    const app = createApp(makeTestConfig({ allowedHosts: ['localhost', 'slydr'] }));
+
+    const res = await request(app).get('/api/health').set('Host', 'slydr');
+    expect(res.status).toBe(200);
+
+    const withPort = await request(app).get('/api/health').set('Host', 'slydr:80');
+    expect(withPort.status).toBe(200);
+
+    const denied = await request(app).get('/api/health').set('Host', 'evil.example');
+    expect(denied.status).toBe(403);
+    expect(denied.body.error.code).toBe('FORBIDDEN_HOST');
+  });
+
   it('every response carries nosniff', async () => {
     const app = createApp(makeTestConfig());
     const res = await request(app).get('/api/health');
@@ -170,7 +184,7 @@ describe('app integration tests (Supertest)', () => {
     // Build a small throwaway app
     const testApp = express();
     testApp.use(securityHeaders);
-    testApp.use(hostCheck);
+    testApp.use(createHostCheck(ALLOWED_HOSTS));
     testApp.use(methodGuard);
 
     // Add a route that throws an ApiError in an async handler
@@ -196,7 +210,7 @@ describe('app integration tests (Supertest)', () => {
     // Build a small throwaway app
     const testApp = express();
     testApp.use(securityHeaders);
-    testApp.use(hostCheck);
+    testApp.use(createHostCheck(ALLOWED_HOSTS));
     testApp.use(methodGuard);
 
     // Add a route that throws a raw error

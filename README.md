@@ -186,13 +186,14 @@ style-src 'self' 'unsafe-inline'; script-src 'self'`).
 
 Slydr is configured with environment variables, all optional.
 
-| Variable             | Default                     | Purpose                                                                                                                     |
-| -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`               | `4317`                      | Preferred port. If busy, the next nine ports are tried, then Slydr stops and names the ports it tried.                      |
-| `SLYDR_CACHE_DIR`    | OS cache folder (see below) | Where thumbnails are cached.                                                                                                |
-| `SLYDR_CACHE_MAX_MB` | `500`                       | Size limit of the thumbnail cache in megabytes.                                                                             |
-| `SLYDR_QUIET`        | unset                       | Set to `1` (or `true`) to suppress everything except errors in the terminal. Empty, `0`, `false` and `no` leave logging on. |
-| `SLYDR_NO_OPEN`      | unset                       | Set to `1` or `true` to stop `npm start` from opening a browser window.                                                     |
+| Variable              | Default                     | Purpose                                                                                                                     |
+| --------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                | `4317`                      | Preferred port. If busy, the next nine ports are tried, then Slydr stops and names the ports it tried.                      |
+| `SLYDR_ALLOWED_HOSTS` | unset                       | Comma-separated extra host names that pass the Host check (e.g. a reverse-proxy name). Loopback names stay allowed.         |
+| `SLYDR_CACHE_DIR`     | OS cache folder (see below) | Where thumbnails are cached.                                                                                                |
+| `SLYDR_CACHE_MAX_MB`  | `500`                       | Size limit of the thumbnail cache in megabytes.                                                                             |
+| `SLYDR_QUIET`         | unset                       | Set to `1` (or `true`) to suppress everything except errors in the terminal. Empty, `0`, `false` and `no` leave logging on. |
+| `SLYDR_NO_OPEN`       | unset                       | Set to `1` or `true` to stop `npm start` from opening a browser window.                                                     |
 
 Set a variable for one run:
 
@@ -207,6 +208,20 @@ $env:PORT = 5000; npm start
 ```
 
 The same pattern works for `SLYDR_NO_OPEN`, for example `$env:SLYDR_NO_OPEN = 1; npm start`.
+
+### Reverse proxies
+
+When a reverse proxy puts Slydr behind its own name (for example `http://slydr`), the proxy
+forwards your browser's `Host` header and the server answers `403 Host not allowed.`, because
+it only knows the loopback names. Set `SLYDR_ALLOWED_HOSTS` to the proxy's host name and
+restart Slydr:
+
+```bash
+SLYDR_ALLOWED_HOSTS=slydr npm start
+```
+
+The loopback names stay allowed, so direct access keeps working. Separate several host names
+with commas.
 
 Settings that you change in the app (theme, view mode, show hidden files, last folder and
 the slide show options) are stored in your browser's local storage, not in a file. A browser
@@ -334,7 +349,7 @@ not exist or cannot be read.
 | `npm start` says the client build is missing, or the page is blank | Run `npm run build` first.                                                                                                                                                   |
 | The browser did not open                                           | Open the address printed in the terminal yourself.                                                                                                                           |
 | "Port in use" message listing several ports                        | Another program (or another Slydr) holds them. Stop it, or set `PORT` to a free port.                                                                                        |
-| A `403` error page in the browser                                  | Open Slydr as `http://127.0.0.1:<port>` or `http://localhost:<port>`, not via a LAN address or another hostname.                                                             |
+| A `403` error page in the browser                                  | Open Slydr as `http://127.0.0.1:<port>` or `http://localhost:<port>`, or add your reverse-proxy host name to `SLYDR_ALLOWED_HOSTS`.                                          |
 | A folder shows an access-denied message                            | The operating system does not allow your user to read it. Use Retry after fixing permissions, or go back up.                                                                 |
 | Images appear as plain files                                       | The format is not supported (see [Supported image formats](#supported-image-formats)). Convert HEIC, TIFF or RAW to JPEG or PNG.                                             |
 | A grid tile shows an icon instead of a thumbnail                   | That file could not be decoded; it is skipped and the rest of the grid is unaffected. The slide show skips unloadable images too.                                            |

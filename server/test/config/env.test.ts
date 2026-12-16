@@ -118,6 +118,40 @@ describe('readServerConfig', () => {
     }
   });
 
+  it('SLYDR_ALLOWED_HOSTS defaults to the loopback hosts', () => {
+    const config = readServerConfig({});
+    expect(config.allowedHosts).toEqual(['localhost', '127.0.0.1', '[::1]']);
+  });
+
+  it('SLYDR_ALLOWED_HOSTS adds comma-separated extra hosts', () => {
+    const config = readServerConfig({ SLYDR_ALLOWED_HOSTS: 'slydr,nas.local' });
+    expect(config.allowedHosts).toContain('slydr');
+    expect(config.allowedHosts).toContain('nas.local');
+    // The loopback defaults remain allowed
+    expect(config.allowedHosts).toContain('localhost');
+    expect(config.allowedHosts).toContain('127.0.0.1');
+    expect(config.allowedHosts).toContain('[::1]');
+  });
+
+  it('SLYDR_ALLOWED_HOSTS trims entries and lowercases them', () => {
+    const config = readServerConfig({ SLYDR_ALLOWED_HOSTS: ' SlyDr , NAS.Local ' });
+    expect(config.allowedHosts).toContain('slydr');
+    expect(config.allowedHosts).toContain('nas.local');
+  });
+
+  it('SLYDR_ALLOWED_HOSTS ignores empty entries and duplicates of the defaults', () => {
+    const config = readServerConfig({ SLYDR_ALLOWED_HOSTS: ',,LOCALHOST,,' });
+    expect(config.allowedHosts).toEqual(['localhost', '127.0.0.1', '[::1]']);
+  });
+
+  it('an empty SLYDR_ALLOWED_HOSTS leaves the defaults untouched', () => {
+    expect(readServerConfig({ SLYDR_ALLOWED_HOSTS: '' }).allowedHosts).toEqual([
+      'localhost',
+      '127.0.0.1',
+      '[::1]',
+    ]);
+  });
+
   it('the returned config is frozen', () => {
     const config = readServerConfig({});
     expect(Object.isFrozen(config)).toBe(true);

@@ -1,5 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
+import { ALLOWED_HOSTS } from '../middleware/hostCheck.js';
 
 /** Environment variables include SLYDR_NO_OPEN=1|true to disable npm start browser opening. */
 
@@ -16,6 +17,8 @@ export interface ServerConfig {
   cacheMaxMb: number;
   /** True when SLYDR_QUIET is set to a truthy value; suppresses non-error logs. */
   quiet: boolean;
+  /** Host headers accepted by the host check: the loopback defaults plus any extra names from SLYDR_ALLOWED_HOSTS. */
+  allowedHosts: readonly string[];
   /** Absolute path of the built client. Unset when serving API only. */
   clientDir?: string;
 }
@@ -77,6 +80,19 @@ export function readServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
       ? true
       : false;
 
+  // Parse SLYDR_ALLOWED_HOSTS: comma-separated extra Host headers (e.g. a reverse-proxy
+  // name). Entries are trimmed and lower-cased; the loopback defaults always remain allowed.
+  const allowedHosts: string[] = [...ALLOWED_HOSTS];
+  const extraHostsStr = env.SLYDR_ALLOWED_HOSTS;
+  if (extraHostsStr) {
+    for (const entry of extraHostsStr.split(',')) {
+      const host = entry.trim().toLowerCase();
+      if (host !== '' && !allowedHosts.includes(host)) {
+        allowedHosts.push(host);
+      }
+    }
+  }
+
   const config: ServerConfig = {
     port,
     rootOverride,
@@ -84,6 +100,7 @@ export function readServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
     cacheDir,
     cacheMaxMb,
     quiet,
+    allowedHosts: Object.freeze(allowedHosts),
   };
 
   return Object.freeze(config);

@@ -157,7 +157,7 @@ Every route obtains its absolute path exclusively through `resolveSafe`. String 
 
 - Bind the HTTP listener to `127.0.0.1` only. Never `0.0.0.0`.
 - Reject any request whose method is not `GET` or `HEAD` with `405`.
-- Reject requests whose `Host` header is not `localhost`, `127.0.0.1`, or `[::1]` (with optional port) with `403`. This blocks DNS-rebinding attacks from a malicious page.
+- Reject requests whose `Host` header is not `localhost`, `127.0.0.1`, or `[::1]` (with optional port) with `403`. This blocks DNS-rebinding attacks from a malicious page. `SLYDR_ALLOWED_HOSTS` (comma-separated) adds extra host names to this list, e.g. for a reverse-proxy setup; the loopback names are always allowed.
 - Do not enable CORS. Dev uses the Vite proxy; production is same-origin.
 - Send `X-Content-Type-Options: nosniff` and a restrictive `Content-Security-Policy` on the HTML document: `default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'`.
 - Send `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` on every `/api/image` response for an SVG file. The HTML-document policy above does not cover API responses, and an SVG opened as a top-level document (link or redirect from a hostile page) would otherwise run its script inside the Slydr origin. `sandbox` stops that and has no effect when the image is used in an `<img>` element.

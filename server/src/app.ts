@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import express from 'express';
 import { apiNotFoundHandler, createErrorEnvelope } from './middleware/errorEnvelope.js';
-import { hostCheck } from './middleware/hostCheck.js';
+import { createHostCheck } from './middleware/hostCheck.js';
 import { methodGuard } from './middleware/methodGuard.js';
 import { CSP, securityHeaders } from './middleware/securityHeaders.js';
 import { createHealthRouter } from './routes/health.js';
@@ -48,8 +48,8 @@ export function createApp(_config: ServerConfig, logger?: Logger, deps: AppDeps 
   // 1. securityHeaders
   app.use(securityHeaders);
 
-  // 2. hostCheck
-  app.use(hostCheck);
+  // 2. hostCheck (loopback hosts plus any extra names from SLYDR_ALLOWED_HOSTS)
+  app.use(createHostCheck(_config.allowedHosts));
 
   // 3. methodGuard
   app.use(methodGuard);

@@ -28,6 +28,7 @@ describe('resolveJailRoot', () => {
       rootOverridden: true,
       cacheDir: '/tmp/cache',
       cacheMaxMb: 500,
+      allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
       quiet: false,
     };
 
@@ -48,6 +49,7 @@ describe('resolveJailRoot', () => {
       rootOverridden: true,
       cacheDir: '/tmp/cache',
       cacheMaxMb: 500,
+      allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
       quiet: false,
     };
 
@@ -62,6 +64,7 @@ describe('resolveJailRoot', () => {
       rootOverridden: false,
       cacheDir: '/tmp/cache',
       cacheMaxMb: 500,
+      allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
       quiet: false,
     };
 
@@ -80,6 +83,7 @@ describe('resolveJailRoot', () => {
       rootOverridden: true,
       cacheDir: '/tmp/cache',
       cacheMaxMb: 500,
+      allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
       quiet: false,
     };
 
@@ -104,6 +108,7 @@ describe('resolveJailRoot', () => {
       rootOverridden: true,
       cacheDir: '/tmp/cache',
       cacheMaxMb: 500,
+      allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
       quiet: false,
     };
 
@@ -130,6 +135,7 @@ describe('resolveJailRoot', () => {
         rootOverridden: true,
         cacheDir: '/tmp/cache',
         cacheMaxMb: 500,
+        allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
         quiet: false,
       };
 
@@ -153,6 +159,7 @@ describe('resolveJailRoot', () => {
         rootOverridden: true,
         cacheDir: '/tmp/cache',
         cacheMaxMb: 500,
+        allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
         quiet: false,
       };
 
@@ -198,6 +205,7 @@ describe('resolveJailRoot', () => {
         rootOverridden: true,
         cacheDir: '/tmp/cache',
         cacheMaxMb: 500,
+        allowedHosts: ['localhost', '127.0.0.1', '[::1]'],
         quiet: false,
       };
 
