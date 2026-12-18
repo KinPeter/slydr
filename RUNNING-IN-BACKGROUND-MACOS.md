@@ -51,7 +51,7 @@ For an NVM installation, use an agent like this:
       <key>SLYDR_NO_OPEN</key>
       <string>1</string>
       <key>SLYDR_ALLOWED_HOSTS</key>
-      <string>slydr</string>
+      <string>slydr.air</string>
     </dict>
 
     <key>RunAtLoad</key>

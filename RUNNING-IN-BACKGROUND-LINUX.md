@@ -34,7 +34,7 @@ WorkingDirectory=/path/to/slydr
 ExecStart=/home/your-user/.nvm/versions/node/v24.21.0/bin/npm start
 Environment=NODE_ENV=production
 Environment=SLYDR_NO_OPEN=1
-Environment=SLYDR_ALLOWED_HOSTS=slydr
+Environment=SLYDR_ALLOWED_HOSTS=slydr.air
 Environment=PATH=/home/your-user/.nvm/versions/node/v24.21.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Restart=always
 RestartSec=5
